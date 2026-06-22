@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INCOTERMS Básico · MF1013_3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green-50:#E1F5EE;--green-400:#1D9E75;--green-800:#085041;
+    --red-50:#FCEBEB;--red-400:#E24B4A;--red-800:#501313;
+    --blue-50:#EBF4FF;--blue-400:#3B82F6;--blue-800:#1E3A5F;
+    --amber-50:#FFF8E7;--amber-400:#F59E0B;--amber-800:#78350F;
+    --indigo:#4338CA;--indigo-light:#EEF2FF;
+    --gray-100:#F4F3F0;--gray-200:#E8E6E1;--gray-500:#888780;--gray-900:#1C1B19;
+    --radius:12px;--radius-sm:8px;
+  }
+  body{font-family:'DM Sans',sans-serif;background:#F7F6F2;color:var(--gray-900);min-height:100vh;display:flex;justify-content:center;padding:2rem 1rem 4rem;}
+  .container{width:100%;max-width:800px;}
+  header{margin-bottom:2rem;}
+  .badge{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:var(--indigo);color:#fff;padding:4px 10px;border-radius:4px;margin-bottom:12px;}
+  h1{font-size:28px;font-weight:600;line-height:1.2;margin-bottom:8px;}
+  .subtitle{font-size:14px;color:var(--gray-500);line-height:1.6;}
+
+  .progress-wrap{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;}
+  .progress-track{flex:1;height:3px;background:var(--gray-200);border-radius:4px;}
+  .progress-fill{height:3px;background:var(--indigo);border-radius:4px;transition:width .4s ease;}
+  .progress-label{font-family:'DM Mono',monospace;font-size:12px;color:var(--gray-500);white-space:nowrap;}
+
+  .section-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.75rem;}
+  .section-pill.exw{background:var(--amber-50);color:var(--amber-800);}
+  .section-pill.fca{background:var(--blue-50);color:var(--blue-800);}
+  .section-pill.fob{background:var(--red-50);color:#8B2C2C;}
+  .section-pill.cif{background:var(--green-50);color:var(--green-800);}
+  .section-pill.general{background:#FEF2F2;color:#7f1d1d;}
+
+  .card{background:#fff;border-radius:var(--radius);border:1px solid var(--gray-200);padding:1.5rem;margin-bottom:1rem;}
+  .q-meta{display:flex;align-items:center;gap:10px;margin-bottom:.75rem;}
+  .q-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--gray-500);}
+  .q-text{font-size:15px;line-height:1.65;color:var(--gray-900);margin-bottom:1.1rem;font-weight:500;}
+
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.75rem;}
+  .options-grid.col1{grid-template-columns:1fr;}
+  .opt-btn{padding:11px 12px;border-radius:var(--radius-sm);border:1px solid var(--gray-200);background:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--gray-900);transition:all .15s;text-align:center;line-height:1.4;}
+  .opt-btn:hover:not(:disabled){background:var(--gray-100);border-color:var(--gray-500);}
+  .opt-btn:disabled{cursor:default;}
+  .opt-btn.selected-correct{background:var(--green-50);border-color:var(--green-400);color:var(--green-800);}
+  .opt-btn.selected-wrong{background:var(--red-50);border-color:var(--red-400);color:var(--red-800);}
+  .opt-btn.reveal-correct{background:var(--green-50);border-color:var(--green-400);color:var(--green-800);}
+  .feedback{display:none;margin-top:.75rem;padding:12px 14px;border-radius:var(--radius-sm);font-size:13px;line-height:1.6;}
+  .feedback.correct{background:var(--green-50);border:1px solid var(--green-400);color:var(--green-800);display:block;}
+  .feedback.incorrect{background:var(--red-50);border:1px solid var(--red-400);color:var(--red-800);display:block;}
+
+  .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;}
+  .btn-nav{padding:10px 20px;border-radius:var(--radius-sm);border:1px solid var(--gray-200);background:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--gray-900);transition:all .15s;}
+  .btn-nav:hover:not(:disabled){background:var(--gray-100);}
+  .btn-nav:disabled{opacity:.3;cursor:default;}
+  .btn-nav.primary{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+  .btn-nav.primary:hover:not(:disabled){background:#3730a3;}
+
+  .result-card{display:none;background:#fff;border-radius:var(--radius);border:1px solid var(--gray-200);padding:2rem;text-align:center;margin-top:1.5rem;}
+  .result-card.show{display:block;}
+  .result-score{font-family:'DM Mono',monospace;font-size:52px;font-weight:500;color:var(--gray-900);margin-bottom:4px;}
+  .result-out-of{font-size:13px;color:var(--gray-500);margin-bottom:1rem;}
+  .result-msg{font-size:15px;line-height:1.6;color:var(--gray-900);margin-bottom:1.5rem;}
+  .result-bar-wrap{height:6px;background:var(--gray-200);border-radius:4px;margin:0 auto 1.5rem;max-width:320px;}
+  .result-bar-fill{height:6px;border-radius:4px;background:var(--indigo);transition:width .8s ease;}
+  .score-dots{display:flex;justify-content:center;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--gray-200);}
+  .dot.c{background:var(--green-400);} .dot.i{background:var(--red-400);}
+  .btn-retry{padding:11px 28px;border-radius:var(--radius-sm);border:none;background:var(--indigo);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;}
+  .btn-retry:hover{background:#3730a3;}
+  footer{text-align:center;margin-top:2rem;font-family:'DM Mono',monospace;font-size:11px;color:var(--gray-500);letter-spacing:.04em;}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">📦 MF1013_3 · Nivel Básico</div>
+    <h1>INCOTERMS 2020: Nivel Básico</h1>
+    <p class="subtitle">Conceptos clave de EXW, FCA, FOB y CIF. Preguntas generales para consolidar lo fundamental sin cálculos complejos.</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="progress-label"><span id="q-counter">1 / 10</span></div>
+  </div>
+
+  <div id="question-area"></div>
+
+  <div class="nav-row">
+    <button class="btn-nav" id="btn-prev" onclick="navigate(-1)">&#8592; Anterior</button>
+    <button class="btn-nav primary" id="btn-next" onclick="navigate(1)">Siguiente &#8594;</button>
+  </div>
+
+  <div class="result-card" id="result-card">
+    <div class="result-score" id="result-score">0</div>
+    <div class="result-out-of">de 10 preguntas</div>
+    <div class="result-bar-wrap"><div class="result-bar-fill" id="result-bar"></div></div>
+    <div class="score-dots" id="score-dots"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <button class="btn-retry" onclick="restart()">Reintentar</button>
+  </div>
+
+</div>
+
+<footer>
+  Cuestionario básico · MF1013_3 INCOTERMS (phrotraining)
+</footer>
+
+<script>
+const questions = [
+  {
+    section: "exw", sectionLabel: "📦 EXW",
+    text: "¿Qué significa EXW (Ex Works)?",
+    options: [
+      "El vendedor entrega la mercancía en su fábrica y el comprador paga todo lo demás",
+      "El vendedor paga el transporte hasta el destino",
+      "El vendedor es responsable de todo incluyendo aduanas",
+      "El vendedor y comprador comparten los costes"
+    ],
+    answer: 0,
+    feedbackOk: "✓ Correcto. EXW = mercancía en fábrica del vendedor. Comprador paga transporte, seguros y aduanas. Es el INCOTERM más simple.",
+    feedbackFail: "✗ Incorrecto. EXW significa que el vendedor solo pone la mercancía disponible en fábrica. El comprador paga y asume responsabilidad desde ahí."
+  },
+  {
+    section: "exw", sectionLabel: "📦 EXW",
+    text: "¿Quién asume el riesgo en EXW desde el momento en que la mercancía sale de la fábrica?",
+    options: [
+      "El transportista",
+      "El vendedor (siempre es responsable)",
+      "El comprador",
+      "El seguro"
+    ],
+    answer: 2,
+    feedbackOk: "✓ Correcto. En EXW, el comprador asume el riesgo desde que sale de fábrica. Si algo se daña, es responsabilidad del comprador.",
+    feedbackFail: "✗ Incorrecto. En EXW, el comprador asume el riesgo desde salida de fábrica. El vendedor no tiene responsabilidad una vez que la mercancía sale."
+  },
+  {
+    section: "fca", sectionLabel: "🚚 FCA",
+    text: "¿Cuál es la principal diferencia entre FCA y EXW?",
+    options: [
+      "FCA es solo para marítimo, EXW para otros modos",
+      "En FCA, el vendedor entrega al transportista. En EXW, en la fábrica",
+      "No hay diferencia, son lo mismo",
+      "FCA es más caro que EXW"
+    ],
+    answer: 1,
+    feedbackOk: "✓ Correcto. FCA: vendedor entrega AL TRANSPORTISTA (en punto acordado). EXW: en fábrica del vendedor. FCA es ideal para multimodal y aéreo.",
+    feedbackFail: "✗ Incorrecto. La diferencia clave: FCA = entrega al transportista. EXW = en fábrica del vendedor."
+  },
+  {
+    section: "fob", sectionLabel: "🌊 FOB",
+    text: "¿A qué se refiere FOB (Free On Board)?",
+    options: [
+      "El vendedor paga el transporte hasta destino",
+      "El vendedor paga hasta que la mercancía está a bordo del barco en puerto de origen",
+      "El comprador paga desde el principio",
+      "El vendedor paga el seguro completo"
+    ],
+    answer: 1,
+    feedbackOk: "✓ Correcto. FOB: vendedor paga HASTA QUE LA MERCANCÍA ESTÁ A BORDO. Después, es responsabilidad del comprador.",
+    feedbackFail: "✗ Incorrecto. FOB significa que el vendedor paga hasta que la mercancía está a bordo en el puerto de origen."
+  },
+  {
+    section: "fob", sectionLabel: "🌊 FOB",
+    text: "¿En qué tipo de transporte se usa típicamente FOB?",
+    options: [
+      "Solo por carretera",
+      "Solo por aéreo",
+      "Marítimo (barco)",
+      "Ferrocarril"
+    ],
+    answer: 2,
+    feedbackOk: "✓ Correcto. FOB es un INCOTERM marítimo. Se refiere a «a bordo» de un barco.",
+    feedbackFail: "✗ Incorrecto. FOB es para transporte marítimo. El término 'a bordo' (on board) se refiere al barco."
+  },
+  {
+    section: "cif", sectionLabel: "💚 CIF",
+    text: "¿Qué paga el vendedor en CIF (Cost, Insurance, Freight)?",
+    options: [
+      "Solo la mercancía",
+      "La mercancía y el transporte, pero no el seguro",
+      "La mercancía, el transporte Y el seguro",
+      "Solo el seguro"
+    ],
+    answer: 2,
+    feedbackOk: "✓ Correcto. CIF: el VENDEDOR paga MERCANCÍA + FLETE + SEGURO. Es el INCOTERM de máxima responsabilidad para el vendedor (en marítimo).",
+    feedbackFail: "✗ Incorrecto. CIF = Cost (precio) + Insurance (seguro) + Freight (flete). El vendedor paga los tres."
+  },
+  {
+    section: "cif", sectionLabel: "💚 CIF",
+    text: "¿Quién asume el riesgo en CIF cuando la mercancía está a bordo en el puerto de origen?",
+    options: [
+      "El vendedor (porque pagó el seguro)",
+      "El comprador (aunque el vendedor pagó el seguro)",
+      "Ambos comparten el riesgo",
+      "El transitario"
+    ],
+    answer: 1,
+    feedbackOk: "✓ Correcto. Esta es la paradoja CIF: vendedor PAGA el seguro, pero comprador ASUME el riesgo. Si hay daño, el comprador cobra del seguro.",
+    feedbackFail: "✗ Incorrecto. En CIF, el comprador asume el riesgo aunque el vendedor pagó el seguro. Si hay daño, el comprador cobra."
+  },
+  {
+    section: "general", sectionLabel: "⚖️ Comparación",
+    text: "Ordena estos INCOTERMS de MENOR a MAYOR responsabilidad del vendedor:",
+    options: [
+      "EXW → FOB → CIF → FCA",
+      "EXW → FCA → FOB → CIF",
+      "CIF → FOB → FCA → EXW",
+      "FCA → EXW → FOB → CIF"
+    ],
+    answer: 1,
+    feedbackOk: "✓ Correcto. Ranking vendedor (mínimo a máximo): EXW (solo fábrica) → FCA (transportista) → FOB (puerto marítimo) → CIF (flete + seguro).",
+    feedbackFail: "✗ Incorrecto. De menor a mayor responsabilidad: EXW → FCA → FOB → CIF."
+  },
+  {
+    section: "general", sectionLabel: "⚖️ Decisión",
+    text: "¿Cuál es el INCOTERM más seguro para un VENDEDOR fuerte que quiere minimizar riesgos?",
+    options: [
+      "DDP (máxima responsabilidad vendedor)",
+      "CIF (máxima responsabilidad vendedor)",
+      "EXW o FCA (mínima responsabilidad vendedor)",
+      "FOB (responsabilidad media)"
+    ],
+    answer: 2,
+    feedbackOk: "✓ Correcto. Vendedor fuerte quiere minimizar riesgo → EXW o FCA. El cliente asume responsabilidad desde el inicio.",
+    feedbackFail: "✗ Incorrecto. Para minimizar riesgo del vendedor: EXW o FCA (mínima responsabilidad). DDP y CIF son para cuando vendedor quiere proteger al cliente."
+  },
+  {
+    section: "general", sectionLabel: "⚖️ Concepto",
+    text: "¿Qué NO regula un INCOTERM?",
+    options: [
+      "El precio final de la mercancía",
+      "Quién paga el transporte",
+      "Cuándo se transfiere el riesgo",
+      "Dónde se entrega la mercancía"
+    ],
+    answer: 0,
+    feedbackOk: "✓ Correcto. Los INCOTERMS regulan: transporte, riesgo y aduanas. NO regulan: precio, pago (30 días, crédito, etc.), ni titularidad de la mercancía.",
+    feedbackFail: "✗ Incorrecto. Los INCOTERMS NO regulan el PRECIO. El precio se negocia aparte del INCOTERM."
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+function render(){
+  const q = questions[current];
+  const ua = answers[current];
+  const answered = ua !== null;
+  const isCorrect = answered && ua === q.answer;
+  const optsHTML = q.options.map((opt,i)=>{
+    let cls='';
+    if(answered){if(i===q.answer)cls='reveal-correct';if(i===ua&&ua!==q.answer)cls='selected-wrong';}
+    return `<button class="opt-btn ${cls}" onclick="answer(${i})" ${answered?'disabled':''}>${opt}</button>`;
+  }).join('');
+  const fbClass=answered?(isCorrect?'correct':'incorrect'):'';
+  const fbText=answered?(isCorrect?q.feedbackOk:q.feedbackFail):'';
+  const gridClass = q.options.length === 2 ? 'col1' : '';
+  document.getElementById('question-area').innerHTML=`
+    <div class="section-pill ${q.section}">${q.sectionLabel}</div>
+    <div class="card">
+      <div class="q-meta"><span class="q-num">Pregunta ${current+1} de ${questions.length}</span></div>
+      <p class="q-text">${q.text}</p>
+      <div class="options-grid ${gridClass}">${optsHTML}</div>
+      <div class="feedback ${fbClass}">${fbText}</div>
+    </div>
+  `;
+  const pct=((current+1)/questions.length*100).toFixed(0);
+  document.getElementById('progress').style.width=pct+'%';
+  document.getElementById('q-counter').textContent=`${current+1} / ${questions.length}`;
+  document.getElementById('btn-prev').disabled=current===0;
+  const isLast=current===questions.length-1;
+  const allDone=answers.every(a=>a!==null);
+  const nb=document.getElementById('btn-next');
+  if(isLast&&allDone)nb.textContent='Ver resultados';
+  else nb.innerHTML='Siguiente &#8594;';
+}
+
+function answer(idx){
+  if(answers[current]!==null)return;
+  answers[current]=idx;
+  render();
+}
+
+function navigate(dir){
+  const isLast=current===questions.length-1;
+  const allDone=answers.every(a=>a!==null);
+  if(dir===1&&isLast&&allDone){showResult();return;}
+  if(dir===1&&isLast)return;
+  current=Math.max(0,Math.min(questions.length-1,current+dir));
+  render();
+}
+
+function showResult(){
+  const correct=answers.filter((a,i)=>a===questions[i].answer).length;
+  const pct=Math.round(correct/questions.length*100);
+  document.getElementById('result-score').textContent=correct;
+  document.getElementById('result-bar').style.width=pct+'%';
+  const dots=document.getElementById('score-dots');
+  dots.innerHTML=answers.map((a,i)=>`<div class="dot ${a===questions[i].answer?'c':'i'}"></div>`).join('');
+  let msg='';
+  if(pct===100)msg='🏆 ¡Perfecto! Dominas los conceptos básicos de EXW, FCA, FOB y CIF. ¡Bien hecho!';
+  else if(pct>=80)msg='👍 ¡Muy bien! Entiendes la mayoría de conceptos. Repasa la paradoja CIF si tienes dudas.';
+  else if(pct>=60)msg='📚 Bien. Comprendes lo básico. Repasa: qué paga cada INCOTERM, dónde se transfiere riesgo.';
+  else msg='🔁 Sigue estudiando. Clave: EXW mínimo, CIF máximo. Vendedor fuerte = EXW/FCA. Vendedor débil = DDP/CIF.';
+  document.getElementById('result-msg').textContent=msg;
+  document.getElementById('result-card').classList.add('show');
+  document.getElementById('result-card').scrollIntoView({behavior:'smooth'});
+}
+
+function restart(){
+  current=0;
+  answers=new Array(questions.length).fill(null);
+  document.getElementById('result-card').classList.remove('show');
+  document.getElementById('result-bar').style.width='0%';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
